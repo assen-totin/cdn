@@ -78,8 +78,9 @@ if [ x$ARG_CDN_ENABLE_JWT != 'x' ] ; then
 	sed -i 's|^.*CDN_ENABLE_JWT.*$|#define CDN_ENABLE_JWT|' src/modules.h
 fi
 if [ x$ARG_CDN_ENABLE_MONGO != 'x' ] ; then
-	EXTRA_LIBS="$EXTRA_LIBS -lmongoc-1.0"
-	EXTRA_INCLUDES="$EXTRA_INCLUDES -I /usr/include/libmongoc-1.0"
+	MONGO_INCLUDES=$(pkgconf --cflags mongoc2)
+	EXTRA_LIBS="$EXTRA_LIBS -lmongoc2"
+	EXTRA_INCLUDES="$EXTRA_INCLUDES $MONGO_INCLUDES"
 	sed -i 's|^.*CDN_ENABLE_MONGO.*$|#define CDN_ENABLE_MONGO|' src/modules.h
 fi
 if [ x$ARG_CDN_ENABLE_MYSQL != 'x' ] ; then
