@@ -43,7 +43,7 @@
 #endif
 
 #ifdef CDN_ENABLE_MONGO
-#include <mongoc.h>
+#include <mongoc/mongoc.h>
 #endif
 
 #ifdef CDN_ENABLE_MYSQL
