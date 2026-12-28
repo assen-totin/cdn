@@ -611,6 +611,10 @@ ngx_int_t cdn_handler_get(ngx_http_request_t *r) {
 		} while(str1);
 	}
 
+	// Extract all headers (needed below)
+	if ((ret = get_all_headers(session, r)) > 0)
+		return ret;
+
 	// If we got the HEADER_PACK_FALLBACK header (X-CDN-Pack-Fallback), override session->pack_fallback with it
 	if (session->pack_fallback)
 		ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "session->pack_fallback is TRUE");
@@ -624,12 +628,6 @@ ngx_int_t cdn_handler_get(ngx_http_request_t *r) {
 			ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "Pack fallback header found in %s: %s", HEADER_PACK_FALLBACK, session->headers[i].value);
 			break;
 		}
-	}
-
-	// Extract all headers if requested
-	if ((! strcmp(session->all_headers, "yes")) || (strcmp(session->auth_header, DEFAULT_AUTH_HEADER))) {
-		if ((ret = get_all_headers(session, r)) > 0)
-			return ret;
 	}
 
 	// Extract all cookies if requested
