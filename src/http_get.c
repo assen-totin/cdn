@@ -614,7 +614,7 @@ ngx_int_t cdn_handler_get(ngx_http_request_t *r) {
 	// If we got the HEADER_PACK_FALLBACK header (X-CDN-Pack-Fallback), override session->pack_fallback with it
 	for (i=0; i < session->headers_count; i++) {
 		if (! strcasecmp(session->headers[i].name, HEADER_PACK_FALLBACK)) {
-			session->pack_fallback = (session->headers[i].value) ? 1 : 0;
+			session->pack_fallback = (session->headers[i].value) ? true : false;
 			ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "Pack fallback header found in %s: %s", HEADER_PACK_FALLBACK, session->headers[i].value);
 			break;
 		}
