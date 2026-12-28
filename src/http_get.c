@@ -480,6 +480,25 @@ ngx_int_t cdn_handler_get(ngx_http_request_t *r) {
 	if ((ret = get_path(session, metadata, r)) > 0)
 		return ret;
 
+	// Extract all headers (needed below)
+	if ((ret = get_all_headers(session, r)) > 0)
+		return ret;
+
+	// If we got the HEADER_PACK_FALLBACK header (X-CDN-Pack-Fallback), override session->pack_fallback with it
+	if (session->pack_fallback)
+		ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "session->pack_fallback is TRUE");
+	else
+		ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "session->pack_fallback is FALSE");
+
+	for (i=0; i < session->headers_count; i++) {
+		ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "Header found: %s", session->headers[i].name);
+		if (! strcasecmp(session->headers[i].name, HEADER_PACK_FALLBACK)) {
+			session->pack_fallback = (session->headers[i].value) ? true : false;
+			ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "Pack fallback header found in %s: %s", HEADER_PACK_FALLBACK, session->headers[i].value);
+			break;
+		}
+	}
+
 	// Get stat for the file (will return 404 if file was not found, or 500 on any other error)
 	if ((ret = get_stat(metadata, r)) > 0) {
 		// For 404, check if we there is a pack leader and try to use it
@@ -609,25 +628,6 @@ ngx_int_t cdn_handler_get(ngx_http_request_t *r) {
 			session->hdr_ranges_cnt++;
 			session->hdr_ranges = hdr_ranges;
 		} while(str1);
-	}
-
-	// Extract all headers (needed below)
-	if ((ret = get_all_headers(session, r)) > 0)
-		return ret;
-
-	// If we got the HEADER_PACK_FALLBACK header (X-CDN-Pack-Fallback), override session->pack_fallback with it
-	if (session->pack_fallback)
-		ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "session->pack_fallback is TRUE");
-	else
-		ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "session->pack_fallback is FALSE");
-
-	for (i=0; i < session->headers_count; i++) {
-		ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "Header found: %s", session->headers[i].name);
-		if (! strcasecmp(session->headers[i].name, HEADER_PACK_FALLBACK)) {
-			session->pack_fallback = (session->headers[i].value) ? true : false;
-			ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "Pack fallback header found in %s: %s", HEADER_PACK_FALLBACK, session->headers[i].value);
-			break;
-		}
 	}
 
 	// Extract all cookies if requested
