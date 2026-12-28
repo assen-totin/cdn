@@ -505,8 +505,10 @@ ngx_int_t cdn_handler_get(ngx_http_request_t *r) {
 					memset(metadata->file + strlen(metadata->file) - strlen(metadata->ext) -1, '\0', 1);
 					ngx_log_error(NGX_LOG_INFO, r->connection->log, 0, "Pack fallback is enabled, so trying instead leader %s (for %s)", metadata->file16, metadata->file);
 				}
-				else
+				else {
+					ngx_log_error(NGX_LOG_INFO, r->connection->log, 0, "Pack fallback is disabled for %s", metadata->file16);
 					return NGX_HTTP_NOT_FOUND;
+				}
 
 				if ((ret = get_path(session, metadata, r)) > 0)
 					return ret;
