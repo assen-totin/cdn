@@ -117,7 +117,7 @@ char* ngx_http_cdn_merge_loc_conf(ngx_conf_t* cf, void* void_parent, void* void_
 	ngx_conf_merge_str_value(child->matrix_upld, parent->matrix_upld, DEFAULT_MATRIX_UPLD);
 	ngx_conf_merge_str_value(child->matrix_dnld, parent->matrix_dnld, DEFAULT_MATRIX_DNLD);
 	ngx_conf_merge_str_value(child->matrix_del, parent->matrix_del, DEFAULT_MATRIX_DEL);
-	ngx_conf_merge_str_value(child->pack_fallback, parent->pack_fallback, DEFAULT_PACK_FALLBACK);
+	ngx_conf_merge_value(child->pack_fallback, parent->pack_fallback, DEFAULT_PACK_FALLBACK);
 
 	// See if we need to init settings
 	if (! child->settings) {
