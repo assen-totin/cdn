@@ -627,9 +627,6 @@ settings_t *settings_init(ngx_http_cdn_loc_conf_t *cdn_loc_conf) {
 	localtime_r(&t, &lt);
 	settings->tm_gmtoff = lt.tm_gmtoff;
 
-	// Init pack fallback
-	settings->pack_fallback = cdn_loc_conf->pack_fallback;
-
 	return settings;
 }
 
