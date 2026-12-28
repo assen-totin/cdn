@@ -75,6 +75,7 @@ void* ngx_http_cdn_create_loc_conf(ngx_conf_t* cf) {
 	loc_conf->fs_depth = NGX_CONF_UNSET;
 	loc_conf->cache_size = NGX_CONF_UNSET;
 	loc_conf->tcp_port = NGX_CONF_UNSET;
+	loc_conf->pack_fallback = NGX_CONF_UNSET;
 
 	return loc_conf;
 }
