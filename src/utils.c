@@ -690,6 +690,12 @@ session_t *init_session(ngx_http_request_t *r) {
 	session->unix_socket = from_ngx_str(r->pool, cdn_loc_conf->unix_socket);
 	session->pack_fallback = (bool) cdn_loc_conf->pack_fallback;
 
+ngx_log_error(NGX_LOG_EMERG, r->connection->log, 0, "cdn_loc_conf->pack_fallback: %l", cdn_loc_conf->pack_fallback);
+if (session->pack_fallback)
+ngx_log_error(NGX_LOG_EMERG, r->connection->log, 0, "session->pack_fallback is TRUE");
+else
+ngx_log_error(NGX_LOG_EMERG, r->connection->log, 0, "session->pack_fallback is FALSE");
+
 #ifdef CDN_ENABLE_MONGO
 	session->mongo_db = from_ngx_str(r->pool, cdn_loc_conf->mongo_db);
 	session->mongo_collection = from_ngx_str(r->pool, cdn_loc_conf->mongo_collection);
