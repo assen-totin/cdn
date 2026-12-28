@@ -627,6 +627,9 @@ settings_t *settings_init(ngx_http_cdn_loc_conf_t *cdn_loc_conf) {
 	localtime_r(&t, &lt);
 	settings->tm_gmtoff = lt.tm_gmtoff;
 
+	// Init pack fallback
+	settings->pack_fallback = cdn_loc_conf->pack_fallback;
+
 	return settings;
 }
 
@@ -688,6 +691,7 @@ session_t *init_session(ngx_http_request_t *r) {
 	session->tcp_port = cdn_loc_conf->tcp_port;
 	session->transport_type = from_ngx_str(r->pool, cdn_loc_conf->transport_type);
 	session->unix_socket = from_ngx_str(r->pool, cdn_loc_conf->unix_socket);
+	session->pack_fallback = cdn_loc_conf->settings->pack_fallback;
 
 #ifdef CDN_ENABLE_MONGO
 	session->mongo_db = from_ngx_str(r->pool, cdn_loc_conf->mongo_db);

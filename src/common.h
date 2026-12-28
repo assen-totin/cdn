@@ -104,6 +104,7 @@
 #define DEFAULT_MONGO_COLLECTION "cdn"
 #define DEFAULT_MONGO_DB "cdn"
 #define DEFAULT_MONGO_FILTER "{'file_id': '%s', 'auth_value': '%s'}"
+#define DEFAULT_PACK_FALLBACK 1
 #define DEFAULT_READ_ONLY "no"
 #define DEFAULT_REQUEST_TYPE "none"
 #define DEFAULT_SERVER_ID 1
@@ -133,6 +134,7 @@
 #define HEADER_CONTENT_DISPOSITION "Content-Disposition"
 #define HEADER_CONTENT_RANGE "Content-Range"
 #define HEADER_ETAG "ETag"
+#define HEADER_PACK_FALLBACK "X-CDN-Pack-Fallback"
 
 #define CONTENT_DISPOSITION_ATTACHMENT "attachment"
 #define ERROR_MESSAGE_LENGTH 1024
@@ -338,6 +340,7 @@ typedef struct {
 	int tcp_port;
 	char *http_url;
 	CURL *curl;
+	bool pack_fallback;
 #ifdef CDN_ENABLE_MONGO
 	char *mongo_db;
 	char *mongo_collection;
@@ -404,6 +407,7 @@ typedef struct {
 	ngx_str_t matrix_del;
 	ngx_str_t matrix_dnld;
 	ngx_str_t matrix_upld;
+	ngx_flag_t pack_fallback;
 	settings_t *settings;
 } ngx_http_cdn_loc_conf_t;
 

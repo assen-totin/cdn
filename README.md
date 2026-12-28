@@ -611,7 +611,10 @@ The CDN will return the file ID of the newly uploaded file, which will be the ID
 
 To retrieve a file from the pack, just use its full ID as returned by the CDN.
 
-When getting a file, if the file ID contains an extension, but the file is not found, the CDN will attempt to serve the pack leader instead.
+When getting a file, if the file ID contains an extension, but the file is not found, the CDN will attempt to serve the pack leader instead. This behaviour can be controlled in two ways:
+
+- Via the `cdn_pack_fallback` configuration parameter, can be set to `on` (default) or `off`.
+- Via the `X-CDN-Pack-Fallback` request HTTP header with a value of `0` or `1`; overrides the configured value for this request.
 
 Note that the extensions will be converted to base16 before being written to the filesystem; this is a security measure. The file ID of a pack member will contain the extension in its original form.
 

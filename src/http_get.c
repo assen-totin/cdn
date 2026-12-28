@@ -453,7 +453,7 @@ ngx_int_t cdn_handler_get(ngx_http_request_t *r) {
 	metadata_t *metadata;
 	session_t *session;
 	char *s1, *s2, *p1, *p2, *p3, *str1, *str2, *str3;
-	int l1, l2;
+	int i, l1, l2;
 	struct tm ltm;
 	hdr_range_t *hdr_ranges;
 
@@ -485,10 +485,14 @@ ngx_int_t cdn_handler_get(ngx_http_request_t *r) {
 		// For 404, check if we there is a pack leader and try to use it
 		if (ret == NGX_HTTP_NOT_FOUND) {
 			if (metadata->ext) {
-				ngx_log_error(NGX_LOG_INFO, r->connection->log, 0, "File %s not found, but extensions exists: %s", metadata->file16, metadata->ext16);
-				memset(metadata->file16 + strlen(metadata->file16) - strlen(metadata->ext16) -1, '\0', 1);
-				memset(metadata->file + strlen(metadata->file) - strlen(metadata->ext) -1, '\0', 1);
-				ngx_log_error(NGX_LOG_INFO, r->connection->log, 0, "Trying instead leader %s (for %s)", metadata->file16, metadata->file);
+				ngx_log_error(NGX_LOG_INFO, r->connection->log, 0, "File %s not found, but it has an extension: %s", metadata->file16, metadata->ext16);
+				if (session->pack_fallback) {
+					memset(metadata->file16 + strlen(metadata->file16) - strlen(metadata->ext16) -1, '\0', 1);
+					memset(metadata->file + strlen(metadata->file) - strlen(metadata->ext) -1, '\0', 1);
+					ngx_log_error(NGX_LOG_INFO, r->connection->log, 0, "Pack fallback is enabled, so trying instead leader %s (for %s)", metadata->file16, metadata->file);
+				}
+				else
+					return NGX_HTTP_NOT_FOUND;
 
 				if ((ret = get_path(session, metadata, r)) > 0)
 					return ret;
@@ -605,6 +609,15 @@ ngx_int_t cdn_handler_get(ngx_http_request_t *r) {
 			session->hdr_ranges_cnt++;
 			session->hdr_ranges = hdr_ranges;
 		} while(str1);
+	}
+
+	// If we got the HEADER_PACK_FALLBACK header (X-CDN-Pack-Fallback), override session->pack_fallback with it
+	for (i=0; i < session->headers_count; i++) {
+		if (! strcasecmp(session->headers[i].name, HEADER_PACK_FALLBACK)) {
+			session->pack_fallback = (session->headers[i].value) ? 1 : 0;
+			ngx_log_error(NGX_LOG_DEBUG, r->connection->log, 0, "Pack fallback header found in %s: %s", HEADER_PACK_FALLBACK, session->session->headers[i].value);
+			break;
+		}
 	}
 
 	// Extract all headers if requested

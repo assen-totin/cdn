@@ -416,7 +416,7 @@ NB: The metadata for the file will be deleted when using internal authorisation,
 ## Get an uploaded file
 `curl -o test-dnld.jpg http://cdn.example.com/438fcf2c4d4eec4d92acc96dcaaa7940`
 
-## Update and upoaded file
+## Update an uploaded file
 `curl -X PUT -F n=test2.jpg -F ct='image/jpeg' -F d=@test2.jpg  http://cdn.example.com/438fcf2c4d4eec4d92acc96dcaaa7940`
 
 
