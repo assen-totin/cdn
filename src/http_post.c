@@ -770,13 +770,12 @@ void cdn_handler_post (ngx_http_request_t *r) {
 	}
 	while(1) {
 		written_last = write(file_fd, (const void *)file_data_begin + written_total, metadata->length - written_total);
-
-		if (errno) {
+		if (written_last < 0) {
 			if ((errno == EAGAIN) && (eagain_count < EAGAIN_MAX_COUNT)) {
 				eagain_count ++;
 				ngx_log_error(NGX_LOG_ERR, r->connection->log, 0, "Upload request: written so far %l bytes from %l to file %s, got EAGAIN, count is %l", written_total + written_last, metadata->length, metadata->path, eagain_count);
 				sleep(EAGAIN_SLEEP);
-
+				continue;
 			}
 			else {
 				ngx_log_error(NGX_LOG_ERR, r->connection->log, 0, "Upload request: failed to write %l bytes to file %s: %s", metadata->length, metadata->path, strerror(errno));
